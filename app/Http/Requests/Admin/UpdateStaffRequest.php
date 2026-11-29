@@ -14,12 +14,11 @@ use Illuminate\Validation\Rules\Password;
 class UpdateStaffRequest extends FormRequest
 {
     /**
-     * Qui il permesso NON dipende dai dati inviati, quindi possiamo controllarlo subito,
-     * prima della validazione: chi non ha il permesso riceve 403 senza sapere nulla dei dati.
+     * Il permesso non dipende dai dati inviati: si controlla prima della validazione,
+     * così chi non ha il permesso riceve 403 senza alcun dettaglio sui campi.
      */
     public function authorize(): bool
     {
-        // route('user') è l'utente indicato nell'indirizzo, già caricato dal route model binding
         return $this->user()->can('update', $this->route('user'));
     }
 
@@ -32,13 +31,9 @@ class UpdateStaffRequest extends FormRequest
         $user = $this->route('user');
 
         return [
-            // 'sometimes' → il campo viene validato solo se presente nella richiesta.
-            // Così il frontend può inviare solo i campi modificati (es. solo il nome).
+            // Ogni campo è facoltativo: il frontend invia solo quelli modificati
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-
-            // ignore($user) → l'email deve essere unica, ma può restare quella attuale dell'utente stesso
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
-
             'password' => ['sometimes', 'required', 'string', Password::min(8)],
         ];
     }

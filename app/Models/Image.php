@@ -25,6 +25,9 @@ class Image extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Version, $this>
+     */
     public function version(): BelongsTo
     {
         return $this->belongsTo(Version::class);

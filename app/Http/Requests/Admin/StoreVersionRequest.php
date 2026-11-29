@@ -2,31 +2,29 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\GeneratesSlug;
 use App\Http\Requests\Admin\Concerns\VersionDetailsRules;
 use App\Models\Version;
 use App\Rules\Slug;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 
 class StoreVersionRequest extends FormRequest
 {
-    use VersionDetailsRules;
+    use GeneratesSlug, VersionDetailsRules;
 
     public function authorize(): bool
     {
         return $this->user()->can('create', Version::class);
     }
 
+    /**
+     * Se lo slug manca, lo genera dal nome.
+     */
     protected function prepareForValidation(): void
     {
-        if (blank($this->input('slug')) && filled($this->input('name'))) {
-            $this->merge(['slug' => Str::slug($this->input('name'))]);
-        }
+        $this->generateSlugFrom('name');
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     /**
      * @return array<string, mixed>
      */

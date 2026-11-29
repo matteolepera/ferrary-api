@@ -23,7 +23,7 @@ use Throwable;
 class ImageController extends Controller
 {
     /**
-     * 	Immagini di una versione, nell’ordine della galleria.
+     * Immagini di una versione, nell'ordine della galleria.
      */
     public function index(Version $version): AnonymousResourceCollection
     {
@@ -33,7 +33,7 @@ class ImageController extends Controller
     }
 
     /**
-     * 	Carica un’immagine; la prima di una versione diventa la copertina.
+     * Carica un'immagine; la prima di una versione diventa la copertina.
      */
     public function store(StoreImageRequest $request, Version $version): JsonResponse
     {
@@ -71,7 +71,7 @@ class ImageController extends Controller
     }
 
     /**
-     * 	Modifica il testo alternativo o imposta l’immagine come copertina.
+     * Modifica il testo alternativo o imposta l'immagine come copertina.
      */
     public function update(UpdateImageRequest $request, Image $image): ImageResource
     {
@@ -120,7 +120,7 @@ class ImageController extends Controller
     }
 
     /**
-     * 	Elimina un’immagine e il suo file; la copertina passa alla prima rimasta.
+     * Elimina un'immagine e il suo file; la copertina passa alla prima rimasta.
      */
     public function destroy(Image $image): Response
     {

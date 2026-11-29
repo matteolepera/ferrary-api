@@ -20,12 +20,9 @@ class VersionPowertrainResource extends JsonResource
             // Calcolato da MySQL: termico, ibrido o elettrico
             'type' => $this->powertrain_type,
 
-            // whenLoaded: il motore compare solo se la relazione è stata caricata in anticipo
-            // (con ->with('engine')). Se non lo è, la chiave viene omessa e non parte nessuna query extra.
             'engine' => new EngineResource($this->whenLoaded('engine')),
 
-            // La sezione termica esiste solo se c'è un motore termico, altrimenti è null.
-            // È la stessa regola che usa MySQL per calcolare il tipo di motorizzazione.
+            // Termica solo con un motore: la stessa regola con cui MySQL calcola powertrain_type
             'combustion' => $this->engine_id === null ? null : [
                 'power_cv' => $this->ice_power_cv,
                 'torque_nm' => $this->ice_torque_nm,
@@ -33,7 +30,7 @@ class VersionPowertrainResource extends JsonResource
                 'fuel_consumption_l100' => $this->fuel_consumption_l100,
             ],
 
-            // Stesso discorso per la parte elettrica
+            // Elettrica solo con una potenza elettrica
             'electric' => $this->electric_power_cv === null ? null : [
                 'motors_count' => $this->electric_motors_count,
                 'power_cv' => $this->electric_power_cv,

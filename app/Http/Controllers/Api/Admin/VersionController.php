@@ -8,6 +8,8 @@ use App\Http\Requests\Admin\UpdateVersionRequest;
 use App\Http\Resources\Admin\VersionResource;
 use App\Models\CarModel;
 use App\Models\Version;
+use App\Models\VersionPowertrain;
+use App\Models\VersionSpec;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
@@ -43,7 +45,7 @@ class VersionController extends Controller
     }
 
     /**
-     * Crea una versione in bozza, con specifiche e motorizzazione in un’unica operazione.
+     * Crea una versione in bozza, con specifiche e motorizzazione in un'unica operazione.
      */
     public function store(StoreVersionRequest $request, CarModel $carModel): JsonResponse
     {
@@ -78,7 +80,7 @@ class VersionController extends Controller
     }
 
     /**
-     * 	Modifica una versione; le sezioni inviate sostituiscono quelle esistenti.
+     * Modifica una versione; le sezioni inviate sostituiscono quelle esistenti.
      */
     public function update(UpdateVersionRequest $request, Version $version): VersionResource
     {
@@ -106,27 +108,6 @@ class VersionController extends Controller
     }
 
     /**
-     * Sostituisce una sezione 1:1 con i valori ricevuti: i campi assenti diventano vuoti,
-     * e una sezione senza valori viene eliminata.
-     */
-    private function replaceSection(HasOne $relation, ?array $values): void
-    {
-        $values = array_filter($values ?? [], fn ($value) => $value !== null);
-
-        if ($values === []) {
-            // first()->delete() invece di una delete diretta: così il registro attività lo annota
-            $relation->first()?->delete();
-
-            return;
-        }
-
-        // Tutte le colonne a null, poi sovrascritte da quelle ricevute
-        $columns = array_diff($relation->getRelated()->getFillable(), ['version_id']);
-
-        $relation->updateOrCreate([], [...array_fill_keys($columns, null), ...$values]);
-    }
-
-    /**
      * Sposta la versione nel cestino.
      */
     public function destroy(Version $version): Response
@@ -136,5 +117,28 @@ class VersionController extends Controller
         $version->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * Sostituisce una sezione 1:1 con i valori ricevuti: i campi assenti diventano vuoti,
+     * e una sezione senza valori viene eliminata.
+     *
+     * @param  HasOne<VersionSpec, Version>|HasOne<VersionPowertrain, Version>  $relation
+     * @param  array<string, mixed>|null  $values
+     */
+    private function replaceSection(HasOne $relation, ?array $values): void
+    {
+        $values = array_filter($values ?? [], fn ($value) => $value !== null);
+        $section = $relation->first();
+
+        if ($values === []) {
+            // Eliminata come model e non con una delete diretta: così il registro attività la annota
+            $section?->delete();
+
+            return;
+        }
+
+        // Una sezione nuova nasce già collegata alla versione
+        ($section ?? $relation->make())->fillReplacing($values, untouched: ['version_id'])->save();
     }
 }

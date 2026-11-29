@@ -35,7 +35,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Chiude la sessione dell’utente collegato.
+     * Chiude la sessione dell'utente collegato.
      */
     public function logout(Request $request): Response
     {
@@ -48,7 +48,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Restituisce l’utente collegato.
+     * Restituisce l'utente collegato.
      */
     public function me(Request $request): UserResource
     {

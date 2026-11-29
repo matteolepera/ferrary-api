@@ -14,8 +14,8 @@ use Illuminate\Validation\Rules\Password;
 class StoreStaffRequest extends FormRequest
 {
     /**
-     * Restituiamo sempre true: il controllo dei permessi dipende dal ruolo richiesto,
-     * che è affidabile solo dopo la validazione. Per questo lo fa il controller.
+     * Sempre vero: il permesso dipende dal ruolo richiesto, affidabile solo dopo la validazione,
+     * e per questo lo controlla il controller.
      */
     public function authorize(): bool
     {
@@ -29,14 +29,8 @@ class StoreStaffRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-
-            // unique:users,email → l'email non deve essere già usata da un altro utente
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-
-            // Password::min(8) → almeno 8 caratteri; si possono aggiungere altre regole (numeri, simboli...)
             'password' => ['required', 'string', Password::min(8)],
-
-            // Rule::enum → il valore deve essere uno di quelli dell'enum: master, admin o moderator
             'role' => ['required', Rule::enum(UserRole::class)],
         ];
     }

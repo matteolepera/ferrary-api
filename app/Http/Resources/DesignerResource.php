@@ -23,9 +23,7 @@ class DesignerResource extends JsonResource
             'type' => $this->type,
             'country' => $this->country,
 
-            // Il ruolo (design o carrozzeria) sta nella tabella ponte designer_version.
-            // whenPivotLoaded lo aggiunge solo quando il designer arriva da una versione:
-            // nella pagina di un singolo designer questo campo semplicemente non compare.
+            // Il ruolo (design o carrozzeria) sulla versione: presente solo quando il designer arriva da una versione
             'role' => $this->whenPivotLoaded('designer_version', fn () => data_get($this->resource, 'pivot.role')),
             'versions' => VersionResource::collection($this->whenLoaded('versions')),
             'versions_count' => $this->whenCounted('versions'),

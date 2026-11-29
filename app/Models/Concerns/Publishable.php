@@ -14,15 +14,15 @@ use Illuminate\Database\Eloquent\Builder;
 trait Publishable
 {
     /**
-     * Scope: filtra solo i record visibili al pubblico.
-     * Si usa scrivendo ->published() in una query, es. CarModel::published()->get().
+     * Solo i record già pubblicati: bozze e pubblicazioni programmate restano fuori.
+     * La colonna è qualificata con la tabella ("car_models.published_at"), così resta univoca anche nelle join.
+     *
+     * @param  Builder<static>  $query
      */
     public function scopePublished(Builder $query): void
     {
-        // qualifyColumn aggiunge il nome della tabella ("car_models.published_at"):
-        // evita ambiguità se un giorno la query unirà più tabelle con la stessa colonna
-        $query->whereNotNull($this->qualifyColumn('published_at'))
-            ->where($this->qualifyColumn('published_at'), '<=', now());
+        // Il confronto con now() esclude già i NULL, cioè le bozze
+        $query->where($this->qualifyColumn('published_at'), '<=', now());
     }
 
     /**
@@ -48,7 +48,9 @@ trait Publishable
     }
 
     /**
-     * Scope: filtra per stato di pubblicazione.
+     * Filtra per stato di pubblicazione.
+     *
+     * @param  Builder<static>  $query
      */
     public function scopeStatus(Builder $query, PublicationStatus $status): void
     {

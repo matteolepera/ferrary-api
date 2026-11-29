@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Regole comuni a tutti i model del catalogo.
- * Il master supera ogni controllo grazie a Gate::before in AppServiceProvider.
+ * Tutto lo staff legge, crea e modifica; pubblicare, cestinare e ripristinare spetta all'Admin.
+ * Il Master supera ogni controllo tramite before(); l'eliminazione definitiva è riservata a lui.
  */
 abstract class CatalogPolicy
 {

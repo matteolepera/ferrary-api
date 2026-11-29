@@ -28,7 +28,7 @@ class VersionCreditsController extends Controller
         Gate::authorize('update', $version);
 
         $data = $request->validate([
-            // 'present': il campo deve esserci, ma può essere un elenco vuoto
+            // Il campo è obbligatorio, ma un elenco vuoto è valido: scollega tutti i designer
             'designers' => ['present', 'array'],
             'designers.*.id' => ['required', 'integer', 'exists:designers,id'],
             'designers.*.role' => ['required', Rule::enum(DesignerRole::class)],
@@ -61,7 +61,7 @@ class VersionCreditsController extends Controller
             'drivers.*' => ['integer', 'distinct', 'exists:drivers,id'],
         ]);
 
-        // sync: aggiunge i nuovi, toglie quelli non più presenti, lascia gli altri
+        // L'elenco ricevuto diventa quello completo: chi non c'è più viene scollegato
         $version->drivers()->sync($data['drivers']);
 
         return DriverResource::collection($version->drivers()->orderBy('last_name')->get());

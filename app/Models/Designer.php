@@ -12,14 +12,14 @@ class Designer extends Model
 {
     use HasFactory, LogsCatalogActivity;
 
+    protected $fillable = ['name', 'slug', 'type', 'country'];
+
     protected function casts(): array
     {
         return [
             'type' => DesignerType::class,
         ];
     }
-
-    protected $fillable = ['name', 'slug', 'type', 'country'];
 
     /**
      * @return BelongsToMany<Version, $this>

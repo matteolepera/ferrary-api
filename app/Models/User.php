@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -24,7 +23,7 @@ class User extends Authenticatable
     use HasActivity, HasFactory, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
+     * I cast degli attributi.
      *
      * @return array<string, string>
      */
@@ -49,8 +48,7 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            // Qui usiamo una lista esplicita: è più sicuro elencare cosa registrare
-            // che elencare cosa escludere, perché una colonna aggiunta in futuro resta fuori finché non la aggiungi tu
+            // Una lista di inclusione: una colonna aggiunta in futuro resta fuori dal registro finché non viene elencata qui
             ->logOnly(['name', 'email', 'role'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges()

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Aspiration;
 use App\Enums\EngineArchitecture;
 use App\Models\Concerns\LogsCatalogActivity;
+use App\Models\Concerns\ReplacesAttributes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -12,7 +13,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Engine extends Model
 {
-    use HasFactory, HasTranslations, LogsCatalogActivity;
+    use HasFactory, HasTranslations, LogsCatalogActivity, ReplacesAttributes;
 
     public array $translatable = ['description'];
 
@@ -43,18 +44,19 @@ class Engine extends Model
 
     /**
      * Le versioni che montano questo motore, attraverso le motorizzazioni.
+     * La motorizzazione punta sia al motore sia alla versione: entrambe le chiavi stanno nella tabella intermedia.
      *
      * @return HasManyThrough<Version, VersionPowertrain, $this>
      */
     public function versions(): HasManyThrough
     {
         return $this->hasManyThrough(
-            Version::class,           // la tabella che vogliamo raggiungere
-            VersionPowertrain::class, // la tabella intermedia
-            'engine_id',              // colonna della tabella intermedia che punta al motore
-            'id',                     // colonna di versions usata per il collegamento
-            'id',                     // colonna di engines
-            'version_id',             // colonna della tabella intermedia che punta alla versione
+            Version::class,
+            VersionPowertrain::class,
+            firstKey: 'engine_id',
+            secondKey: 'id',
+            localKey: 'id',
+            secondLocalKey: 'version_id',
         );
     }
 }

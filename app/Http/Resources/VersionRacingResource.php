@@ -27,7 +27,7 @@ class VersionRacingResource extends JsonResource
             'fastest_laps' => $this->fastest_laps,
             'drivers_titles' => $this->drivers_titles,
             'constructors_titles' => $this->constructors_titles,
-            // Note nella lingua corrente, grazie a HasTranslations
+            // Nella lingua della richiesta
             'notes' => $this->notes,
         ];
     }

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 class DesignerController extends Controller
 {
     /**
-     * 	Elenco dei designer, con il numero di versioni a cui hanno lavorato.
+     * Elenco dei designer, con il numero di versioni a cui hanno lavorato.
      */
     public function index(): AnonymousResourceCollection
     {
@@ -28,7 +28,7 @@ class DesignerController extends Controller
     }
 
     /**
-     * 	Dettaglio di un designer.
+     * Dettaglio di un designer.
      */
     public function show(Designer $designer): DesignerResource
     {
@@ -38,7 +38,7 @@ class DesignerController extends Controller
     }
 
     /**
-     * 	Crea un designer, generando lo slug dal nome se manca.
+     * Crea un designer, generando lo slug dal nome se manca.
      */
     public function store(DesignerRequest $request): JsonResponse
     {
@@ -60,7 +60,7 @@ class DesignerController extends Controller
     }
 
     /**
-     *  Elimina un designer non collegato; risponde 409 se ha delle versioni.
+     * Elimina un designer non collegato; risponde 409 se ha delle versioni.
      */
     public function destroy(Designer $designer): Response
     {

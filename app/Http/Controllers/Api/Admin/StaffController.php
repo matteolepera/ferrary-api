@@ -51,21 +51,18 @@ class StaffController extends Controller
      */
     public function store(StoreStaffRequest $request): JsonResponse
     {
-        // Qui i dati sono già validati: se non lo fossero, Laravel avrebbe risposto 422 prima di arrivare qui
         $role = UserRole::from($request->validated('role'));
 
-        // Chiede alla UserPolicy: "questo utente può creare un membro con questo ruolo?"
+        // Il permesso dipende dal ruolo richiesto: si controlla solo ora che il ruolo è valido
         Gate::authorize('create', [User::class, $role]);
 
-        // Nome, email e password sono nel $fillable del model, quindi possiamo assegnarli in blocco.
-        // La password viene cifrata in automatico dal cast 'hashed'.
+        // La password viene cifrata dal cast 'hashed' del model
         $user = new User($request->safe()->only(['name', 'email', 'password']));
 
-        // Il ruolo NON è nel $fillable: lo assegniamo esplicitamente, dopo aver verificato i permessi
+        // Il ruolo resta fuori dal $fillable: si assegna solo dopo il controllo dei permessi
         $user->role = $role;
         $user->save();
 
-        // 201 Created: il codice HTTP standard per "risorsa creata"
         return (new UserResource($user))
             ->response()
             ->setStatusCode(201);
@@ -77,7 +74,6 @@ class StaffController extends Controller
      */
     public function update(UpdateStaffRequest $request, User $user): UserResource
     {
-        // validated() contiene solo i campi inviati e validati: aggiorniamo solo quelli
         $user->update($request->validated());
 
         return new UserResource($user);
@@ -93,7 +89,6 @@ class StaffController extends Controller
 
         $user->delete();
 
-        // 204 No Content: operazione riuscita, nessun contenuto da restituire
         return response()->noContent();
     }
 
@@ -103,18 +98,16 @@ class StaffController extends Controller
      */
     public function changeRole(Request $request, User $user): UserResource
     {
-        // 1. Chi fa la richiesta può gestire questo utente?
-        //    Lo controlliamo subito: chi non ha alcun potere su di lui riceve 403 senza passare dalla validazione.
+        // Prima il permesso sulla persona: chi non può gestirla riceve 403 senza passare dalla validazione
         Gate::authorize('update', $user);
 
-        // 2. Il ruolo inviato esiste? Per un solo campo basta validare qui, senza una Form Request dedicata.
         $validated = $request->validate([
             'role' => ['required', Rule::enum(UserRole::class)],
         ]);
 
         $role = UserRole::from($validated['role']);
 
-        // 3. Può assegnare proprio questo ruolo? (es. un admin non può promuovere ad admin)
+        // Poi il permesso sul ruolo: un Admin, ad esempio, non può promuovere ad Admin
         Gate::authorize('changeRole', [$user, $role]);
 
         $user->role = $role;
@@ -131,10 +124,9 @@ class StaffController extends Controller
     {
         Gate::authorize('transferMaster', $user);
 
-        // La logica (transazione, ordine declassa-poi-promuovi) è nell'azione, la stessa usata dal comando Artisan
+        // Transazione e ordine delle operazioni stanno nell'azione, condivisa con il comando app:make-master
         $transferMasterRole->handle($user);
 
-        // fresh() ricarica l'utente dal database, così la risposta mostra il ruolo aggiornato
         return new UserResource($user->fresh());
     }
 }

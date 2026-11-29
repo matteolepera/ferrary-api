@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\ActivityResource;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
@@ -15,6 +16,7 @@ use Spatie\Activitylog\Models\Activity;
 /**
  * Il registro delle attività: tutte le modifiche dello staff, con i filtri.
  */
+#[Group('Admin · Registro attività', weight: 19)]
 class ActivityController extends Controller
 {
     /** I tipi di elemento che si possono filtrare: i modelli registrati nel log del catalogo e dello staff */
@@ -31,6 +33,9 @@ class ActivityController extends Controller
         'user',
     ];
 
+    /**
+     * Il registro paginato, dal più recente, filtrabile per log, autore, tipo di elemento e intervallo di date.
+     */
     public function __invoke(Request $request): AnonymousResourceCollection
     {
         // Lo stesso permesso dello staff: Master e Admin

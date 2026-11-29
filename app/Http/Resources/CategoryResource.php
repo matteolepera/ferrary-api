@@ -18,12 +18,12 @@ class CategoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            // Grazie a HasTranslations, 'name' è già il testo nella lingua corrente (it o en)
+            // Nella lingua della richiesta
             'name' => $this->name,
             'slug' => $this->slug,
-            // Numero di modelli visibili, solo se il controller l'ha calcolato con withCount
+            // Il numero di modelli visibili
             'models_count' => $this->whenCounted('carModels'),
-            // La foto della famiglia, solo se il controller l'ha caricata; null se il modello non ha copertina
+            // La foto della famiglia: la copertina del suo modello più recente, null se non ne ha
             'cover' => $this->whenLoaded('featuredModel', function () {
                 $cover = $this->featuredModel?->mainVersion?->cover;
 

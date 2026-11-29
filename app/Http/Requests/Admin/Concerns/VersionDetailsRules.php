@@ -12,12 +12,14 @@ use App\Enums\VehicleType;
 use Illuminate\Validation\Rule;
 
 /**
- * Regole delle sezioni "specs" e "powertrain", condivise tra creazione e modifica.
+ * Regole della versione e delle sue sezioni "specs" e "powertrain", condivise tra creazione e modifica.
  * Ripetono i vincoli CHECK del database per restituire errori leggibili.
  */
 trait VersionDetailsRules
 {
     /**
+     * Tipo, carrozzeria, anni e produzione: i campi legati tra loro dai vincoli del database.
+     *
      * @return array<string, mixed>
      */
     protected function versionRules(): array
@@ -45,6 +47,8 @@ trait VersionDetailsRules
     }
 
     /**
+     * Dimensioni, peso, telaio e prestazioni: tutti facoltativi.
+     *
      * @return array<string, mixed>
      */
     protected function specsRules(): array
@@ -73,6 +77,8 @@ trait VersionDetailsRules
     }
 
     /**
+     * Motore termico, parte elettrica e trasmissione: i dati di una parte sono ammessi solo se quella parte esiste.
+     *
      * @return array<string, mixed>
      */
     protected function powertrainRules(): array

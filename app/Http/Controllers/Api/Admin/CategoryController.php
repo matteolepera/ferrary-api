@@ -39,7 +39,6 @@ class CategoryController extends Controller
     {
         Gate::authorize('view', $category);
 
-        // Come withCount, ma su un record già caricato
         $category->loadCount('carModels');
 
         return new CategoryResource($category);

@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Gate;
 class TrashController extends Controller
 {
     /**
-     * 	Contenuto del cestino: modelli e versioni cestinate da sole.
+     * Contenuto del cestino: modelli e versioni cestinate da sole.
      */
     public function index(): JsonResponse
     {

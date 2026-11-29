@@ -26,7 +26,6 @@ class CarModelController extends Controller
         $models = CarModel::query()
             ->when($request->validated('search'), fn ($query, $search) => $query
                 ->where('name', 'like', "%{$search}%"))
-            // enum() converte il parametro nell'enum, oppure restituisce null se manca
             ->when($request->enum('status', PublicationStatus::class), fn ($query, $status) => $query
                 ->status($status))
             ->when($request->validated('category_id'), fn ($query, $categoryId) => $query

@@ -12,9 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class VersionResource extends JsonResource
 {
     /**
-     * Una sola Resource per due usi: negli elenchi carica pochi dati,
-     * nella scheda completa il controller carica tutte le relazioni.
-     * Grazie a whenLoaded, ogni sezione compare solo se è stata caricata.
+     * Una sola Resource per gli elenchi e per la scheda completa:
+     * ogni sezione compare solo se il controller ha caricato la sua relazione.
      *
      * @return array<string, mixed>
      */
@@ -24,7 +23,6 @@ class VersionResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
-            // Enum convertito in testo nel JSON (es. "stradale", "f1")
             'vehicle_type' => $this->vehicle_type,
             'body_type' => $this->body_type,
             'project_code' => $this->project_code,

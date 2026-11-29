@@ -19,17 +19,20 @@ beforeEach(function () {
     ]);
 });
 
-it('popola il database con i dati iniziali', function () {
-    // $this->seed() esegue il DatabaseSeeder, come "php artisan db:seed"
+it('popola il database con il master, le famiglie e il catalogo dei file JSON', function () {
     $this->seed();
 
     expect(User::where('role', UserRole::Master)->count())->toBe(1)
-        ->and(CarModel::whereNotNull('published_at')->count())->toBe(4)
+        ->and(Category::count())->toBe(14)
+        ->and(CarModel::count())->toBeGreaterThan(0)
+        // Come l'import: tutto il catalogo nasce pubblicato
+        ->and(CarModel::whereNull('published_at')->exists())->toBeFalse()
+        ->and(Version::whereNull('published_at')->exists())->toBeFalse()
         ->and(Version::where('slug', 'sf90-stradale')->firstOrFail()->powertrain->powertrain_type)->toBe(PowertrainType::Ibrido)
         ->and(Version::where('slug', 'f2004')->firstOrFail()->drivers)->toHaveCount(2);
 });
 
-it('assegna le Ferrari di esempio alle famiglie di Ferrari', function () {
+it('assegna i modelli alle loro famiglie', function () {
     $this->seed();
 
     $family = fn (string $slug) => CarModel::where('slug', $slug)->firstOrFail()->category->slug;
@@ -40,16 +43,17 @@ it('assegna le Ferrari di esempio alle famiglie di Ferrari', function () {
         ->and($family('f2004'))->toBe('formula-1')
         ->and(Category::orderBy('sort_order')->pluck('slug')->first())->toBe('sportive');
 
-    // La 812 ha due versioni: serve al frontend per provare la scelta della versione
+    // Le versioni restano nell'ordine dei file: è l'ordine del selettore nella scheda del modello
     expect(CarModel::where('slug', '812')->firstOrFail()->versions()->pluck('slug')->all())
         ->toBe(['812-superfast', '812-gts']);
 });
 
 it('si può eseguire più volte senza creare duplicati', function () {
-    // Grazie a updateOrCreate, eseguire i seeder due volte non deve duplicare nulla
     $this->seed();
+    $counts = [CarModel::count(), Version::count(), Category::count()];
+
     $this->seed();
 
-    expect(CarModel::count())->toBe(4)
+    expect([CarModel::count(), Version::count(), Category::count()])->toBe($counts)
         ->and(User::count())->toBe(1);
 });

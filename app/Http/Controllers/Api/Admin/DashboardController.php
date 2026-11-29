@@ -8,6 +8,7 @@ use App\Models\CarModel;
 use App\Models\User;
 use App\Models\Version;
 use App\Support\ActivityPresenter;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
@@ -17,6 +18,7 @@ use Spatie\Activitylog\Models\Activity;
 /**
  * I dati del pannello dell'area admin, in un'unica risposta.
  */
+#[Group('Admin · Pannello', weight: 9)]
 class DashboardController extends Controller
 {
     /** Quante pubblicazioni in arrivo mostrare nel calendario */
@@ -36,6 +38,9 @@ class DashboardController extends Controller
      */
     public function __construct(private ActivityPresenter $presenter) {}
 
+    /**
+     * Conteggi, pubblicazioni in arrivo, schede da completare e attività recenti.
+     */
     public function __invoke(): JsonResponse
     {
         // Lo stesso permesso dell'elenco dei modelli: lo ha tutto lo staff
@@ -132,7 +137,7 @@ class DashboardController extends Controller
         return collect([null, ...self::ISSUES])
             ->flatMap(fn (?string $issue) => $this->incomplete($issue)
                 ->with(['carModel', 'cover'])
-                // Due colonne in più, vere o false, calcolate dal database nella stessa query
+                // Se ha foto e specifiche, calcolato nella stessa query
                 ->withExists(['images', 'specs'])
                 ->latest('updated_at')
                 ->limit(self::TO_COMPLETE_LIMIT)
