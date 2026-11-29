@@ -38,7 +38,7 @@ class DriverController extends Controller
     }
 
     /**
-     * 	Crea un pilota, generando lo slug da nome e cognome se manca.
+     * Crea un pilota, generando lo slug da nome e cognome se manca.
      */
     public function store(DriverRequest $request): JsonResponse
     {
@@ -50,7 +50,7 @@ class DriverController extends Controller
     }
 
     /**
-     * 	Modifica un pilota.
+     * Modifica un pilota.
      */
     public function update(DriverRequest $request, Driver $driver): DriverResource
     {
@@ -60,7 +60,7 @@ class DriverController extends Controller
     }
 
     /**
-     * 	Elimina un pilota non collegato; risponde 409 se ha delle versioni.
+     * Elimina un pilota non collegato; risponde 409 se ha delle versioni.
      */
     public function destroy(Driver $driver): Response
     {

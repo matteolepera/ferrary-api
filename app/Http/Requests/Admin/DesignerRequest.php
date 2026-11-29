@@ -3,10 +3,10 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\DesignerType;
+use App\Http\Requests\Admin\Concerns\GeneratesSlug;
 use App\Models\Designer;
 use App\Rules\Slug;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -14,6 +14,8 @@ use Illuminate\Validation\Rule;
  */
 class DesignerRequest extends FormRequest
 {
+    use GeneratesSlug;
+
     public function authorize(): bool
     {
         $designer = $this->route('designer');
@@ -23,11 +25,12 @@ class DesignerRequest extends FormRequest
             : $this->user()->can('create', Designer::class);
     }
 
+    /**
+     * Se lo slug manca, lo genera dal nome.
+     */
     protected function prepareForValidation(): void
     {
-        if (blank($this->input('slug')) && filled($this->input('name'))) {
-            $this->merge(['slug' => Str::slug($this->input('name'))]);
-        }
+        $this->generateSlugFrom('name');
     }
 
     /**

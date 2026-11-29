@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\GeneratesSlug;
 use App\Models\Driver;
 use App\Rules\Slug;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
  */
 class DriverRequest extends FormRequest
 {
+    use GeneratesSlug;
+
     public function authorize(): bool
     {
         $driver = $this->route('driver');
@@ -27,9 +29,7 @@ class DriverRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if (blank($this->input('slug')) && filled($this->input('first_name')) && filled($this->input('last_name'))) {
-            $this->merge(['slug' => Str::slug($this->input('first_name').' '.$this->input('last_name'))]);
-        }
+        $this->generateSlugFrom('first_name', 'last_name');
     }
 
     /**

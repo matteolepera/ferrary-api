@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\LogsCatalogActivity;
+use App\Models\Concerns\ReplacesAttributes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class VersionRacing extends Model
 {
-    use HasFactory, HasTranslations, LogsCatalogActivity;
+    use HasFactory, HasTranslations, LogsCatalogActivity, ReplacesAttributes;
 
     protected $table = 'version_racing';
 
@@ -31,6 +32,9 @@ class VersionRacing extends Model
         'notes',
     ];
 
+    /**
+     * @return BelongsTo<Version, $this>
+     */
     public function version(): BelongsTo
     {
         return $this->belongsTo(Version::class);

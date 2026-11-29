@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
 class VersionRacingController extends Controller
 {
     /**
-     * 	Dati sportivi di una versione, in ordine di stagione.
+     * Dati sportivi di una versione, in ordine di stagione.
      */
     public function index(Version $version): AnonymousResourceCollection
     {
@@ -53,8 +53,7 @@ class VersionRacingController extends Controller
 
         $racing->replaceTranslations('notes', array_filter($data['notes'] ?? [], 'filled'));
 
-        $columns = array_diff($racing->getFillable(), ['version_id', 'notes']);
-        $racing->fill([...array_fill_keys($columns, null), ...Arr::except($data, ['notes'])])->save();
+        $racing->fillReplacing(Arr::except($data, ['notes']), untouched: ['version_id', 'notes'])->save();
 
         return new VersionRacingResource($racing);
     }

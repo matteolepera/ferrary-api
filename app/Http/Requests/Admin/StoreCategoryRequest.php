@@ -2,26 +2,26 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\GeneratesSlug;
 use App\Models\Category;
 use App\Rules\Slug;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 
 class StoreCategoryRequest extends FormRequest
 {
+    use GeneratesSlug;
+
     public function authorize(): bool
     {
         return $this->user()->can('create', Category::class);
     }
 
     /**
-     * Se lo slug manca, lo genera dal nome italiano prima della validazione.
+     * Se lo slug manca, lo genera dal nome italiano.
      */
     protected function prepareForValidation(): void
     {
-        if (blank($this->input('slug')) && filled($this->input('name.it'))) {
-            $this->merge(['slug' => Str::slug($this->input('name.it'))]);
-        }
+        $this->generateSlugFrom('name.it');
     }
 
     /**

@@ -28,13 +28,33 @@ class PublicationController extends Controller
     }
 
     /**
-     * Riporta un modello in bozza..
+     * Riporta un modello in bozza.
      */
     public function unpublishModel(CarModel $carModel): CarModelResource
     {
         $this->unpublish($carModel);
 
         return new CarModelResource($carModel);
+    }
+
+    /**
+     * Pubblica una versione subito, o alla data indicata in published_at.
+     */
+    public function publishVersion(Request $request, Version $version): VersionResource
+    {
+        $this->publish($request, $version);
+
+        return new VersionResource($version);
+    }
+
+    /**
+     * Riporta una versione in bozza.
+     */
+    public function unpublishVersion(Version $version): VersionResource
+    {
+        $this->unpublish($version);
+
+        return new VersionResource($version);
     }
 
     /**
@@ -59,25 +79,5 @@ class PublicationController extends Controller
 
         $record->published_at = null;
         $record->save();
-    }
-
-    /**
-     * Pubblica una versione subito, o alla data indicata in published_at.
-     */
-    public function publishVersion(Request $request, Version $version): VersionResource
-    {
-        $this->publish($request, $version);
-
-        return new VersionResource($version);
-    }
-
-    /**
-     * Riporta una versione in bozza.
-     */
-    public function unpublishVersion(Version $version): VersionResource
-    {
-        $this->unpublish($version);
-
-        return new VersionResource($version);
     }
 }

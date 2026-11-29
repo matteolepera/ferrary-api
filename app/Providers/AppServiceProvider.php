@@ -19,15 +19,8 @@ use Spatie\Translatable\Facades\Translatable;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
-     * Bootstrap any application services.
+     * Limite dei tentativi di login, lingua di riserva dei contenuti,
+     * permessi generali e configurazione della documentazione dell'API.
      */
     public function boot(): void
     {

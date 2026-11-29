@@ -5,13 +5,14 @@ namespace App\Models;
 use App\Enums\BrakeType;
 use App\Enums\ChassisMaterial;
 use App\Models\Concerns\LogsCatalogActivity;
+use App\Models\Concerns\ReplacesAttributes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VersionSpec extends Model
 {
-    use HasFactory, LogsCatalogActivity;
+    use HasFactory, LogsCatalogActivity, ReplacesAttributes;
 
     protected $primaryKey = 'version_id';
 
@@ -45,6 +46,9 @@ class VersionSpec extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Version, $this>
+     */
     public function version(): BelongsTo
     {
         return $this->belongsTo(Version::class);

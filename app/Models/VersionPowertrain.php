@@ -6,13 +6,14 @@ use App\Enums\Drivetrain;
 use App\Enums\GearboxType;
 use App\Enums\PowertrainType;
 use App\Models\Concerns\LogsCatalogActivity;
+use App\Models\Concerns\ReplacesAttributes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VersionPowertrain extends Model
 {
-    use HasFactory, LogsCatalogActivity;
+    use HasFactory, LogsCatalogActivity, ReplacesAttributes;
 
     protected $primaryKey = 'version_id';
 
@@ -47,11 +48,19 @@ class VersionPowertrain extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Version, $this>
+     */
     public function version(): BelongsTo
     {
         return $this->belongsTo(Version::class);
     }
 
+    /**
+     * Il motore termico; null per le versioni solo elettriche.
+     *
+     * @return BelongsTo<Engine, $this>
+     */
     public function engine(): BelongsTo
     {
         return $this->belongsTo(Engine::class);

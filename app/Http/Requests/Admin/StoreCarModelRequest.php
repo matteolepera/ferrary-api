@@ -2,13 +2,15 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\GeneratesSlug;
 use App\Models\CarModel;
 use App\Rules\Slug;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 
 class StoreCarModelRequest extends FormRequest
 {
+    use GeneratesSlug;
+
     public function authorize(): bool
     {
         return $this->user()->can('create', CarModel::class);
@@ -19,9 +21,7 @@ class StoreCarModelRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if (blank($this->input('slug')) && filled($this->input('name'))) {
-            $this->merge(['slug' => Str::slug($this->input('name'))]);
-        }
+        $this->generateSlugFrom('name');
     }
 
     /**

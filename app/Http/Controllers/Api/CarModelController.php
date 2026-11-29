@@ -17,9 +17,6 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class CarModelController extends Controller
 {
     /**
-     * Elenco paginato dei modelli visibili al pubblico.
-     */
-    /**
      * Elenco paginato dei modelli visibili, con filtri opzionali.
      */
     public function index(CarModelIndexRequest $request): AnonymousResourceCollection

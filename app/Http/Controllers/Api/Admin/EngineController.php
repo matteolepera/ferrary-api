@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
 class EngineController extends Controller
 {
     /**
-     * 	Elenco dei motori, con il numero di versioni che li montano.
+     * Elenco dei motori, con il numero di versioni che li montano.
      */
     public function index(): AnonymousResourceCollection
     {
@@ -30,7 +30,7 @@ class EngineController extends Controller
     }
 
     /**
-     * 	Dettaglio di un motore.
+     * Dettaglio di un motore.
      */
     public function show(Engine $engine): EngineResource
     {
@@ -63,14 +63,13 @@ class EngineController extends Controller
 
         $engine->replaceTranslations('description', array_filter($data['description'] ?? [], 'filled'));
 
-        $columns = array_diff($engine->getFillable(), ['description']);
-        $engine->fill([...array_fill_keys($columns, null), ...Arr::except($data, ['description'])])->save();
+        $engine->fillReplacing(Arr::except($data, ['description']), untouched: ['description'])->save();
 
         return new EngineResource($engine);
     }
 
     /**
-     * 	Elimina un motore inutilizzato; risponde 409 se è usato da una versione.
+     * Elimina un motore inutilizzato; risponde 409 se è usato da una versione.
      */
     public function destroy(Engine $engine): Response
     {

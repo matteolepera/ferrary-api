@@ -18,9 +18,6 @@ class ImageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        // Storage::disk() dichiara un'interfaccia generica, senza il metodo url().
-        // Il disco 'public' è in realtà un FilesystemAdapter, che url() ce l'ha:
-        // il commento @var lo dice a Larastan e all'editor.
         /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('public');
 
