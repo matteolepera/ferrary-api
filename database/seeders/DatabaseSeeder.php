@@ -10,17 +10,14 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * L'utente master, le famiglie e il catalogo completo; le famiglie vanno prima, perché ogni modello ne cita una.
      */
     public function run(): void
     {
         $this->call([
             MasterUserSeeder::class,
             CategorySeeder::class,
-            EngineSeeder::class,
-            DesignerSeeder::class,
-            DriverSeeder::class,
-            FerrariSeeder::class,
+            CatalogSeeder::class,
         ]);
     }
 }
