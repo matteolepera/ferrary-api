@@ -6,6 +6,7 @@ use App\Models\CarModel;
 use App\Models\Category;
 use App\Models\User;
 use App\Models\Version;
+use Database\Seeders\MasterUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -56,4 +57,12 @@ it('si può eseguire più volte senza creare duplicati', function () {
 
     expect([CarModel::count(), Version::count(), Category::count()])->toBe($counts)
         ->and(User::count())->toBe(1);
+});
+
+it('chiama il master "Master" quando MASTER_NAME è vuoto', function () {
+    config(['ferrary.master.name' => '']);
+
+    $this->seed(MasterUserSeeder::class);
+
+    expect(User::where('role', UserRole::Master)->value('name'))->toBe('Master');
 });
