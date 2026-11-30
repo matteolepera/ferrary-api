@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class MasterUserSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * L'utente master, con le credenziali di MASTER_EMAIL e MASTER_PASSWORD nel file .env.
      */
     public function run(): void
     {
@@ -25,7 +25,8 @@ class MasterUserSeeder extends Seeder
         $user = User::firstOrNew(['email' => $email]);
 
         $user->forceFill([
-            'name' => config('ferrary.master.name'),
+            // Il README chiede solo email e password: MASTER_NAME spesso resta vuoto
+            'name' => config('ferrary.master.name') ?: 'Master',
             'password' => $password,
             'role' => UserRole::Master,
         ])->save();
