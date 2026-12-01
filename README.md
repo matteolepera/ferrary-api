@@ -1,72 +1,82 @@
 # Ferrary API
 
-Il backend di **Ferrary**, l'archivio di tutte le Ferrari.
-Contiene i dati e li fornisce al sito, **[ferrary-web](https://github.com/matteolepera/ferrary-web)**, che si installa dopo questo.
+API REST dell'archivio **Ferrary**: il catalogo di tutte le Ferrari, dalle stradali alle Formula 1, con l'area riservata in cui lo staff lo cura.
+Fornisce i dati al sito [ferrary-web](https://github.com/matteolepera/ferrary-web).
 
-## Cosa serve
+## Funzionalità
 
-- **[Laravel Herd](https://herd.laravel.com)**: installa PHP e Composer, i programmi che fanno funzionare l'API.
-- **[DBngin](https://dbngin.com)**: avvia il database. Aprilo, premi **+**, scegli **MySQL 8.4**, premi **Create** e poi **Start**.
+**Catalogo pubblico**
 
-## Installazione
+- Oltre 200 modelli organizzati in famiglie, ciascuno con le sue versioni.
+- Schede tecniche complete: dimensioni, prestazioni, motorizzazione termica, ibrida o elettrica, risultati in gara.
+- Cataloghi di motori, designer e piloti, collegati alle versioni.
+- Ricerca e filtri per famiglia, tipo di veicolo, alimentazione e anni di produzione.
+- Contenuti in italiano e in inglese, scelti in base alla lingua del visitatore.
 
-Apri il terminale (su Mac l'app **Terminale**, su Windows **PowerShell**) ed esegui i comandi uno alla volta.
+**Area riservata**
 
-**1. Scarica il progetto ed entra nella sua cartella**
+- Creazione e modifica di modelli, versioni, motori, designer e piloti, con validazione completa dei dati.
+- Galleria fotografica per ogni versione, con copertina e ordinamento.
+- Pubblicazione immediata o programmata a una data futura, e bozze invisibili al pubblico.
+- Cestino con ripristino ed eliminazione definitiva.
+- Staff con tre ruoli (Master, Admin, Moderatore) e permessi distinti.
+- Registro di tutte le modifiche: chi ha cambiato cosa, e con quali valori.
+
+## Tecnologie
+
+- **Laravel 13** su **PHP 8.4**, con **MySQL 8.4**
+- **Sanctum** per l'autenticazione dello staff, tramite cookie di sessione
+- **Scramble** per la documentazione OpenAPI generata dal codice
+- **Spatie Activitylog** e **Spatie Translatable** per il registro e i contenuti bilingue
+- **Pest**, **Larastan** e **Pint** per test, analisi statica e stile
+
+## Architettura
+
+Gli endpoint pubblici, sotto `/api`, mostrano solo i contenuti pubblicati e non richiedono accesso.
+Quelli dello staff, sotto `/api/admin`, richiedono il login e sono regolati da policy per ruolo.
+
+I dati dell'archivio vivono in file JSON in `database/data`, uno per famiglia: il comando `php artisan ferrary:import` li carica nel database e si può rilanciare senza creare duplicati.
+
+```text
+app/
+├── Http/Controllers/Api/   endpoint pubblici e Admin/
+├── Http/Requests/          validazione dei dati in ingresso
+├── Http/Resources/         forma delle risposte JSON
+├── Models/                 modelli Eloquent e comportamenti condivisi
+└── Policies/               permessi per ruolo
+database/data/              l'archivio in JSON
+tests/Feature/              test per area funzionale
+```
+
+## Avvio in locale
+
+Requisiti: PHP 8.3 o successivo, Composer e MySQL 8.
 
 ```bash
 git clone https://github.com/matteolepera/ferrary-api.git
 cd ferrary-api
-```
-
-Non hai Git? Su GitHub premi **Code → Download ZIP**, estrai la cartella e, nel terminale, entraci con `cd`.
-
-**2. Scarica le librerie del progetto**
-
-```bash
 composer install
-```
-
-**3. Crea il file delle impostazioni**
-
-```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-Poi apri il file `.env` con un editor di testo e scegli email e password con cui entrerai nell'area admin:
-
-```dotenv
-MASTER_EMAIL=tua-email@esempio.it
-MASTER_PASSWORD=almeno-8-caratteri
-```
-
-**4. Crea il database con tutte le Ferrari**
+Nel file `.env` imposta le credenziali del database (`DB_*`) e quelle dell'utente master (`MASTER_EMAIL`, `MASTER_PASSWORD`). Poi:
 
 ```bash
 php artisan migrate --seed
 php artisan storage:link
-```
-
-Se ti chiede di creare il database, premi Invio. Il primo comando crea le tabelle e carica l'archivio, il secondo rende visibili le foto.
-
-## Avvio
-
-```bash
 composer dev
 ```
 
-L'API è accesa su <http://localhost:8000> finché il terminale resta aperto.
-Ora installa il sito seguendo il README di **[ferrary-web](https://github.com/matteolepera/ferrary-web)**.
+L'API è disponibile su <http://localhost:8000>, e la documentazione interattiva su <http://localhost:8000/docs/api>.
 
-## Se qualcosa non va
+## Comandi utili
 
-- **`php` o `composer` non trovati**: chiudi e riapri il terminale.
-- **`Connection refused`**: il database è spento, premi **Start** in DBngin.
-- **`Access denied`**: nel file `.env` scrivi in `DB_USERNAME` e `DB_PASSWORD` l'utente e la password del tuo MySQL.
+| Comando | Descrizione |
+| --- | --- |
+| `composer dev` | Avvia il server di sviluppo |
+| `composer check` | Formattazione, analisi statica e test |
+| `php artisan ferrary:import` | Aggiorna l'archivio dai file JSON |
+| `php artisan app:make-master <email>` | Crea l'utente master o gli trasferisce il ruolo |
 
-## Per gli sviluppatori
-
-La documentazione degli endpoint è su <http://localhost:8000/docs/api>.
-`php artisan ferrary:import` ricarica l'archivio dai file di `database/data`, e `composer check` controlla il codice ed esegue i test.
-I test usano un database a parte: copia `.env` in `.env.testing`, imposta `APP_ENV=testing` e `DB_DATABASE=ferrary_testing`, poi crealo con `php artisan migrate --env=testing`.
+I test usano un database separato, configurato in `.env.testing` (`APP_ENV=testing`, `DB_DATABASE=ferrary_testing`).
