@@ -27,6 +27,7 @@ class ImageResource extends JsonResource
             'url' => $disk->url($this->path),
             'alt_text' => $this->getTranslations('alt_text'),
             'is_cover' => $this->is_cover,
+            'focus' => $this->focus(),
             'sort_order' => $this->sort_order,
         ];
     }

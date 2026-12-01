@@ -49,6 +49,15 @@ test('ogni famiglia sceglie tra i propri modelli', function () {
         ->and($response->json('data.1.cover.url'))->toEndWith('/storage/versions/corsa.jpg');
 });
 
+test('la copertina della famiglia indica il suo punto focale', function () {
+    $model = visibleModel(Category::factory()->create(), 2024, 'versions/kc23.jpg');
+    $model->versions()->first()->cover()->update(['focus_x' => 25, 'focus_y' => 60]);
+
+    $this->getJson('/api/categories')
+        ->assertOk()
+        ->assertJsonPath('data.0.cover.focus', ['x' => 25, 'y' => 60]);
+});
+
 test('una famiglia il cui modello non ha copertina non ha foto', function () {
     $category = Category::factory()->create();
     visibleModel($category, 2024, null);

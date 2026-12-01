@@ -26,6 +26,10 @@ class UpdateImageRequest extends FormRequest
             'alt_text.en' => ['nullable', 'string', 'max:255'],
             // Si può solo impostare come copertina, non toglierla
             'is_cover' => ['sometimes', 'accepted'],
+            // Il punto focale in percentuale; null lo toglie e la foto torna a ritagliarsi dal centro
+            'focus' => ['sometimes', 'nullable', 'array:x,y'],
+            'focus.x' => ['required_with:focus', 'integer', 'between:0,100'],
+            'focus.y' => ['required_with:focus', 'integer', 'between:0,100'],
         ];
     }
 

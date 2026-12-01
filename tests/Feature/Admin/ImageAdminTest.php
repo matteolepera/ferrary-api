@@ -117,6 +117,31 @@ it('non permette di togliere la copertina direttamente', function () {
     expect($cover->fresh()->is_cover)->toBeTrue();
 });
 
+it('salva il punto focale e lo toglie con null', function () {
+    $image = Image::factory()->create(['version_id' => $this->version->id]);
+
+    $this->patchJson("/api/admin/images/{$image->id}", ['focus' => ['x' => 25, 'y' => 60]])
+        ->assertOk()
+        ->assertJsonPath('data.focus', ['x' => 25, 'y' => 60]);
+
+    $this->patchJson("/api/admin/images/{$image->id}", ['focus' => null])
+        ->assertOk()
+        ->assertJsonPath('data.focus', null);
+
+    expect($image->fresh())->focus_x->toBeNull()->focus_y->toBeNull();
+});
+
+it('rifiuta un punto focale non valido', function (array $focus, string $field) {
+    $image = Image::factory()->create(['version_id' => $this->version->id]);
+
+    $this->patchJson("/api/admin/images/{$image->id}", ['focus' => $focus])
+        ->assertJsonValidationErrors($field);
+})->with([
+    'fuori dalla foto' => [['x' => 101, 'y' => 50], 'focus.x'],
+    'senza la y' => [['x' => 40], 'focus.y'],
+    'una chiave in più' => [['x' => 40, 'y' => 50, 'z' => 1], 'focus'],
+]);
+
 it('riordina le immagini della versione', function () {
     [$first, $second, $third] = Image::factory()->count(3)->sequence(
         ['sort_order' => 1],

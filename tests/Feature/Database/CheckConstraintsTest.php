@@ -116,3 +116,17 @@ it('rifiuta più vittorie che gare', function () {
         'podiums' => 30,
     ]))->toThrow(QueryException::class, 'chk_racing_wins_races');
 });
+
+it('rifiuta un punto focale incompleto o fuori dalla foto', function (array $focus) {
+    $versionId = createVersion();
+
+    expect(fn () => DB::table('images')->insert([
+        'version_id' => $versionId,
+        'path' => 'versions/f40.jpg',
+        'alt_text' => json_encode(['it' => 'Ferrari F40']),
+        ...$focus,
+    ]))->toThrow(QueryException::class, 'chk_images_focus');
+})->with([
+    'solo la x' => [['focus_x' => 30]],
+    'oltre il bordo' => [['focus_x' => 30, 'focus_y' => 101]],
+]);
