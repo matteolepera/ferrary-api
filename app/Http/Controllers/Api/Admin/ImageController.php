@@ -71,13 +71,18 @@ class ImageController extends Controller
     }
 
     /**
-     * Modifica il testo alternativo o imposta l'immagine come copertina.
+     * Modifica il testo alternativo o il punto focale, o imposta l'immagine come copertina.
      */
     public function update(UpdateImageRequest $request, Image $image): ImageResource
     {
         DB::transaction(function () use ($request, $image) {
             if ($request->has('alt_text')) {
                 $image->replaceTranslations('alt_text', array_filter($request->validated('alt_text'), 'filled'));
+            }
+
+            if ($request->has('focus')) {
+                $image->focus_x = $request->validated('focus.x');
+                $image->focus_y = $request->validated('focus.y');
             }
 
             if ($request->boolean('is_cover')) {
