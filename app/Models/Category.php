@@ -26,18 +26,17 @@ class Category extends Model
     }
 
     /**
-     * Il modello che rappresenta la famiglia: il visibile pubblicato più di recente.
-     * La sua copertina è la foto della famiglia nella home.
+     * Il modello che rappresenta la famiglia: il più recente tra i visibili, cioè il primo
+     * dell'archivio ordinato per "più recenti". La sua copertina è la foto della famiglia nella home.
      *
      * @return HasOne<CarModel, $this>
      */
     public function featuredModel(): HasOne
     {
-        return $this->hasOne(CarModel::class)->ofMany(
-            // Tra tutti i modelli prende quello con la data di pubblicazione più recente...
-            ['published_at' => 'max'],
-            // ...considerando solo quelli che il pubblico può vedere
-            fn ($query) => $query->visible(),
-        );
+        return $this->hasOne(CarModel::class)
+            ->visible()
+            ->sorted('-year')
+            // Caricata per più famiglie insieme, il limite vale per ciascuna
+            ->limit(1);
     }
 }
