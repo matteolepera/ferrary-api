@@ -51,6 +51,71 @@ it('ignora i nomi delle versioni in bozza', function () {
         ->assertJsonCount(0, 'data');
 });
 
+it('cerca ignorando spazi, trattini e "Ferrari" davanti', function (string $search) {
+    visibleCarModel(['name' => 'SF90', 'slug' => 'sf90']);
+    visibleCarModel(['name' => 'F40', 'slug' => 'f40']);
+
+    $this->getJson('/api/models?search='.urlencode($search))
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'sf90')
+        ->assertJsonPath('meta.suggestion', null);
+})->with(['sf 90', 'SF-90', 'Ferrari SF90']);
+
+it('suggerisce il nome più vicino quando la ricerca non trova niente', function (string $search) {
+    visibleCarModel(['name' => 'Testarossa', 'slug' => 'testarossa']);
+    visibleCarModel(['name' => 'LaFerrari', 'slug' => 'laferrari']);
+
+    $this->getJson('/api/models?search='.urlencode($search))
+        ->assertJsonCount(0, 'data')
+        ->assertJsonPath('meta.suggestion', 'Testarossa');
+})->with(['testarosa', 'tesatrossa', 'Ferrari Testarosa']);
+
+it('suggerisce anche mentre il nome è ancora a metà', function () {
+    visibleCarModel(['name' => 'LaFerrari', 'slug' => 'laferrari']);
+
+    $this->getJson('/api/models?search=laferar')
+        ->assertJsonPath('meta.suggestion', 'LaFerrari');
+});
+
+it('non suggerisce niente per una ricerca troppo lontana', function () {
+    visibleCarModel(['name' => 'Testarossa', 'slug' => 'testarossa']);
+
+    $this->getJson('/api/models?search=lamborghini')
+        ->assertJsonCount(0, 'data')
+        ->assertJsonPath('meta.suggestion', null);
+});
+
+it('non suggerisce un nome che sono gli altri filtri a escludere', function () {
+    Category::factory()->create(['slug' => 'hypercar']);
+    visibleCarModel(['name' => 'Testarossa', 'slug' => 'testarossa']);
+
+    // La Testarossa esiste, ma non tra le hypercar: proporla porterebbe ancora a zero risultati
+    $this->getJson('/api/models?category=hypercar&search=testarossa')
+        ->assertJsonCount(0, 'data')
+        ->assertJsonPath('meta.suggestion', null);
+});
+
+it('suggerisce solo tra i modelli che passano gli altri filtri', function () {
+    $granTurismo = Category::factory()->create(['slug' => 'gran-turismo']);
+    visibleCarModel(['name' => 'Testarossa', 'slug' => 'testarossa']);
+    visibleCarModel(['name' => 'Roma', 'slug' => 'roma', 'category_id' => $granTurismo->id]);
+
+    // La Testarossa non è una gran turismo: proporla porterebbe ancora a zero risultati
+    $this->getJson('/api/models?category=gran-turismo&search=testarosa')
+        ->assertJsonPath('meta.suggestion', null);
+    $this->getJson('/api/models?category=gran-turismo&search=rma')
+        ->assertJsonPath('meta.suggestion', 'Roma');
+});
+
+it('non suggerisce i nomi delle bozze', function () {
+    CarModel::factory()->has(Version::factory()->published(), 'versions')->create(['name' => 'Testarossa']);
+    $model = visibleCarModel(['name' => 'SF90', 'slug' => 'sf90']);
+    Version::factory()->create(['car_model_id' => $model->id, 'name' => 'SF90 Segreta']);
+
+    $this->getJson('/api/models?search=testarosa')->assertJsonPath('meta.suggestion', null);
+    $this->getJson('/api/models?search=sf90segretta')->assertJsonPath('meta.suggestion', null);
+});
+
 it('mantiene i filtri nei link della paginazione', function () {
     Category::factory()->create(['slug' => 'hypercar']);
 

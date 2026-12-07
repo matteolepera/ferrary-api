@@ -7,6 +7,7 @@ use App\Http\Requests\Public\CarModelIndexRequest;
 use App\Http\Resources\CarModelResource;
 use App\Http\Resources\TimelineModelResource;
 use App\Models\CarModel;
+use App\Support\ModelNameSearch;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -18,9 +19,12 @@ class CarModelController extends Controller
 {
     /**
      * Elenco paginato dei modelli visibili, con filtri opzionali.
+     * Se il nome cercato non esiste, meta.suggestion propone il più vicino: "Forse cercavi…".
      */
     public function index(CarModelIndexRequest $request): AnonymousResourceCollection
     {
+        $search = (string) $request->validated('search');
+
         $models = CarModel::query()
             ->visible()
             ->filter($request->validated())
@@ -31,7 +35,14 @@ class CarModelController extends Controller
             ->paginate(24)
             ->withQueryString();
 
-        return CarModelResource::collection($models);
+        // Solo se è il nome a non esistere: se lo escludono gli altri filtri, suggerirlo non aiuterebbe
+        $suggestion = $search !== '' && $models->total() === 0
+            && CarModel::query()->visible()->matchingName($search)->doesntExist()
+            ? ModelNameSearch::suggestionFor($search, $request->validated())
+            : null;
+
+        return CarModelResource::collection($models)
+            ->additional(['meta' => ['suggestion' => $suggestion]]);
     }
 
     /**
