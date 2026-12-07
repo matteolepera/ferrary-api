@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\LogsCatalogActivity;
 use App\Models\Concerns\Publishable;
+use App\Support\ModelNameSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -95,6 +96,24 @@ class CarModel extends Model
     }
 
     /**
+     * Il nome del modello, o di una sua versione pubblicata, contiene il testo cercato.
+     * Non contano maiuscole, accenti, spazi, trattini né "Ferrari" davanti: vedi ModelNameSearch.
+     *
+     * @param  Builder<CarModel>  $query
+     */
+    public function scopeMatchingName(Builder $query, string $search): void
+    {
+        $pattern = '%'.addcslashes(ModelNameSearch::compact($search), '%_\\').'%';
+
+        // Raggruppa l'OR senza toccare le altre condizioni
+        $query->where(fn ($query) => $query
+            ->whereRaw(ModelNameSearch::compactColumn('car_models.name').' like ?', [$pattern])
+            ->orWhereHas('versions', fn ($query) => $query
+                ->published()
+                ->whereRaw(ModelNameSearch::compactColumn('versions.name').' like ?', [$pattern])));
+    }
+
+    /**
      * Filtri dell'archivio pubblico. Le chiavi assenti vengono ignorate.
      *
      * @param  Builder<CarModel>  $query
@@ -105,13 +124,7 @@ class CarModel extends Model
         $query
             ->when($filters['category'] ?? null, fn ($query, $slug) => $query
                 ->whereRelation('category', 'slug', $slug))
-            ->when($filters['search'] ?? null, fn ($query, $search) => $query
-                // Raggruppa l'OR senza toccare le altre condizioni
-                ->where(fn ($query) => $query
-                    ->where('name', 'like', "%{$search}%")
-                    ->orWhereHas('versions', fn ($query) => $query
-                        ->published()
-                        ->where('name', 'like', "%{$search}%"))))
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->matchingName($search))
             // Tutti i filtri sulle versioni devono valere per la stessa versione
             ->when(Arr::hasAny($filters, ['vehicle_type', 'powertrain', 'year_from', 'year_to']), fn ($query) => $query
                 ->whereHas('versions', fn ($query) => $query
